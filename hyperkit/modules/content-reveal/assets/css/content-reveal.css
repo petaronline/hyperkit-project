@@ -1,0 +1,279 @@
+/* HyperKit — Content Reveal on Hover
+ *
+ * Reveal mechanic:
+ *  - Body anchors to the bottom of the card.
+ *  - Reveal element is height: 0 by default.
+ *  - On hover, height transitions to `auto` via `interpolate-size:
+ *    allow-keywords` (Chrome 129+, Safari 17.4+, Firefox 129+). This
+ *    transitions to the ACTUAL content height — not a max-height ceiling
+ *    — so close animations don't waste time shrinking past the content
+ *    before the visible part finally collapses. That's the difference
+ *    between "feels native" and "feels slammed".
+ *  - Older browsers fall back to a max-height transition.
+ *
+ * Timing:
+ *  - Open: slower, ease-out (anticipation → settle). 480ms default.
+ *  - Close: faster, ease-in (accelerate away). 320ms default.
+ *  - Asymmetric durations and easings come from CSS variables set by
+ *    the widget's Speed control.
+ */
+
+:root {
+    /* enable smooth height: 0 → auto where supported */
+    interpolate-size: allow-keywords;
+}
+
+.hk-cr-cardlink {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+.hk-cr-cardlink:hover,
+.hk-cr-cardlink:focus {
+    text-decoration: none;
+    color: inherit;
+}
+
+.hk-cr-card {
+    /* timing knobs (overridable by widget Speed control) */
+    --hk-cr-open: 480ms;
+    --hk-cr-close: 320ms;
+    --hk-cr-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --hk-cr-ease-in:  cubic-bezier(0.4, 0, 1, 1);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    width: 100%;
+    min-height: 320px;
+    border-radius: 12px;
+    isolation: isolate;
+}
+
+/* Image fills the card. */
+.hk-cr-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+.hk-cr-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Image zoom uses its own timing — independent of reveal feel. */
+    transition: transform 600ms var(--hk-cr-ease-out);
+    will-change: transform;
+}
+
+/* Overlay between image and body. */
+.hk-cr-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(15, 23, 42, 0.45);
+    transition:
+        background-color var(--hk-cr-close) var(--hk-cr-ease-in),
+        background var(--hk-cr-close) var(--hk-cr-ease-in),
+        opacity var(--hk-cr-close) var(--hk-cr-ease-in);
+    pointer-events: none;
+}
+.hk-cr-card:hover .hk-cr-overlay,
+.hk-cr-card:focus-within .hk-cr-overlay {
+    transition:
+        background-color var(--hk-cr-open) var(--hk-cr-ease-out),
+        background var(--hk-cr-open) var(--hk-cr-ease-out),
+        opacity var(--hk-cr-open) var(--hk-cr-ease-out);
+}
+
+.hk-cr-body {
+    position: relative;
+    z-index: 2;
+    padding: 24px;
+    color: #fff;
+}
+
+.hk-cr-title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+    transition: color var(--hk-cr-close) var(--hk-cr-ease-in);
+}
+.hk-cr-card:hover .hk-cr-title,
+.hk-cr-card:focus-within .hk-cr-title {
+    transition: color var(--hk-cr-open) var(--hk-cr-ease-out);
+}
+
+/* THE KEY ELEMENT
+ *
+ * Default state (= close transition): faster, ease-in.
+ * Hover state (= open transition):    slower, ease-out.
+ *
+ * `height: 0 → auto` via interpolate-size means we transition over the
+ * actual content height, so close starts shrinking the moment the cursor
+ * leaves and the title arrives at its rest position right when the
+ * transition ends — no dead time, no late slam.
+ */
+.hk-cr-reveal {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    transition:
+        height       var(--hk-cr-close) var(--hk-cr-ease-in),
+        opacity      calc(var(--hk-cr-close) * 0.7) var(--hk-cr-ease-in),
+        margin-top   var(--hk-cr-close) var(--hk-cr-ease-in);
+}
+.hk-cr-card:hover .hk-cr-reveal,
+.hk-cr-card:focus-within .hk-cr-reveal {
+    height: auto;
+    opacity: 1;
+    margin-top: 12px;
+    transition:
+        height       var(--hk-cr-open) var(--hk-cr-ease-out),
+        opacity      var(--hk-cr-open) var(--hk-cr-ease-out) 60ms,
+        margin-top   var(--hk-cr-open) var(--hk-cr-ease-out);
+}
+
+/* Fallback for browsers without interpolate-size: animate max-height.
+ * Same asymmetric timing applies; height range is just a ceiling rather
+ * than the true content height. */
+@supports not (interpolate-size: allow-keywords) {
+    .hk-cr-reveal {
+        height: auto;
+        max-height: 0;
+        transition:
+            max-height   var(--hk-cr-close) var(--hk-cr-ease-in),
+            opacity      calc(var(--hk-cr-close) * 0.7) var(--hk-cr-ease-in),
+            margin-top   var(--hk-cr-close) var(--hk-cr-ease-in);
+    }
+    .hk-cr-card:hover .hk-cr-reveal,
+    .hk-cr-card:focus-within .hk-cr-reveal {
+        max-height: 600px;
+        transition:
+            max-height   var(--hk-cr-open) var(--hk-cr-ease-out),
+            opacity      var(--hk-cr-open) var(--hk-cr-ease-out) 60ms,
+            margin-top   var(--hk-cr-open) var(--hk-cr-ease-out);
+    }
+}
+
+.hk-cr-text {
+    margin: 0 0 16px;
+    line-height: 1.5;
+}
+.hk-cr-text > :last-child {
+    margin-bottom: 0;
+}
+
+.hk-cr-button {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #fff;
+    color: #0f172a;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 600;
+    line-height: 1;
+    border: 0 solid transparent;
+    transition:
+        background-color var(--hk-cr-close) var(--hk-cr-ease-in),
+        color var(--hk-cr-close) var(--hk-cr-ease-in),
+        border-color var(--hk-cr-close) var(--hk-cr-ease-in);
+}
+.hk-cr-card:hover .hk-cr-button,
+.hk-cr-card:focus-within .hk-cr-button {
+    transition:
+        background-color var(--hk-cr-open) var(--hk-cr-ease-out),
+        color var(--hk-cr-open) var(--hk-cr-ease-out),
+        border-color var(--hk-cr-open) var(--hk-cr-ease-out);
+}
+.hk-cr-button:hover,
+.hk-cr-button:focus {
+    text-decoration: none;
+}
+
+/* ============================================================
+ * EFFECT VARIANTS
+ *
+ * Each variant adds a transform on the reveal's children that runs
+ * alongside the body's growth, so content slides/zooms into place
+ * instead of just appearing. Shared timing with the reveal itself.
+ * ============================================================ */
+
+/* fade — opacity only (already on .hk-cr-reveal) */
+
+.hk-cr-card--slide-up .hk-cr-text,
+.hk-cr-card--slide-up .hk-cr-button {
+    transform: translateY(16px);
+}
+.hk-cr-card--slide-up:hover .hk-cr-text,
+.hk-cr-card--slide-up:hover .hk-cr-button,
+.hk-cr-card--slide-up:focus-within .hk-cr-text,
+.hk-cr-card--slide-up:focus-within .hk-cr-button {
+    transform: translateY(0);
+}
+.hk-cr-card--slide-up .hk-cr-text,
+.hk-cr-card--slide-up .hk-cr-button {
+    transition-property: transform, background-color, color, border-color;
+    transition-duration: var(--hk-cr-close);
+    transition-timing-function: var(--hk-cr-ease-in);
+}
+.hk-cr-card--slide-up:hover .hk-cr-text,
+.hk-cr-card--slide-up:hover .hk-cr-button,
+.hk-cr-card--slide-up:focus-within .hk-cr-text,
+.hk-cr-card--slide-up:focus-within .hk-cr-button {
+    transition-duration: var(--hk-cr-open);
+    transition-timing-function: var(--hk-cr-ease-out);
+}
+
+.hk-cr-card--slide-down .hk-cr-text,
+.hk-cr-card--slide-down .hk-cr-button {
+    transform: translateY(-16px);
+    transition-property: transform, background-color, color, border-color;
+    transition-duration: var(--hk-cr-close);
+    transition-timing-function: var(--hk-cr-ease-in);
+}
+.hk-cr-card--slide-down:hover .hk-cr-text,
+.hk-cr-card--slide-down:hover .hk-cr-button,
+.hk-cr-card--slide-down:focus-within .hk-cr-text,
+.hk-cr-card--slide-down:focus-within .hk-cr-button {
+    transform: translateY(0);
+    transition-duration: var(--hk-cr-open);
+    transition-timing-function: var(--hk-cr-ease-out);
+}
+
+.hk-cr-card--zoom .hk-cr-text,
+.hk-cr-card--zoom .hk-cr-button {
+    transform: scale(0.92);
+    transition-property: transform, background-color, color, border-color;
+    transition-duration: var(--hk-cr-close);
+    transition-timing-function: var(--hk-cr-ease-in);
+}
+.hk-cr-card--zoom:hover .hk-cr-text,
+.hk-cr-card--zoom:hover .hk-cr-button,
+.hk-cr-card--zoom:focus-within .hk-cr-text,
+.hk-cr-card--zoom:focus-within .hk-cr-button {
+    transform: scale(1);
+    transition-duration: var(--hk-cr-open);
+    transition-timing-function: var(--hk-cr-ease-out);
+}
+
+/* Reduce motion — respect the user's OS preference. */
+@media (prefers-reduced-motion: reduce) {
+    .hk-cr-image img,
+    .hk-cr-overlay,
+    .hk-cr-title,
+    .hk-cr-reveal,
+    .hk-cr-text,
+    .hk-cr-button {
+        transition: none !important;
+    }
+    .hk-cr-card .hk-cr-text,
+    .hk-cr-card .hk-cr-button {
+        transform: none !important;
+    }
+}

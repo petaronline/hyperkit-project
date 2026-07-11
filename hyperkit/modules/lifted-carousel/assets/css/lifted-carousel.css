@@ -1,0 +1,348 @@
+/* ------------------------------------------------------------------
+ * HyperKit — Lifted Carousel
+ *
+ * Structure:
+ *   <div class="hk-lc hk-lc--tag-... hk-lc--arrows-...">
+ *     <div class="hk-lc__viewport swiper">
+ *       <div class="swiper-wrapper">
+ *         <div class="swiper-slide">
+ *           <button class="hk-lc__card">
+ *             <img class="hk-lc__img"/>
+ *             <span class="hk-lc__tag hk-lc__tag--on-card hk-lc__tag--tl"/>
+ *           </button>
+ *           <div class="hk-lc__details">
+ *             <span class="hk-lc__tag hk-lc__tag--above"/>
+ *             <h3 class="hk-lc__title"/>
+ *             <p class="hk-lc__desc"/>
+ *             <a class="hk-lc__cta"/>
+ *           </div>
+ *         </div>
+ *       </div>
+ *     </div>
+ *     <button class="hk-lc__arrow hk-lc__arrow--prev"/>
+ *     <button class="hk-lc__arrow hk-lc__arrow--next"/>
+ *   </div>
+ *
+ * Variables:
+ *   --hk-lc-lift          : how far the active card moves up
+ *   --hk-lc-arrow-fg/-bg  : arrow button colors
+ * ------------------------------------------------------------------ */
+
+.hk-lc {
+	--hk-lc-lift: 40px;
+	--hk-lc-arrow-fg: #111;
+	--hk-lc-arrow-bg: #fff;
+
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+}
+.hk-lc *,
+.hk-lc *::before,
+.hk-lc *::after {
+	box-sizing: border-box;
+}
+
+/* The viewport — Swiper handles its own clipping. We add top padding
+ * = lift amount + breathing room so the lifted card has space above
+ * it and isn't clipped at the viewport edge. Bottom padding stays 0
+ * because details below sit OUTSIDE the swiper viewport in the row
+ * layout — wait, no, .hk-lc__details is INSIDE each .swiper-slide.
+ * That means Swiper's overflow:hidden would clip the details too.
+ * We solve that with `overflow: visible` and a wrapper that clips
+ * horizontally only — see below. */
+.hk-lc__viewport.swiper {
+	overflow: hidden;
+	padding-top: calc(var(--hk-lc-lift) + 16px);
+	padding-bottom: 0;
+}
+
+/* Each slide gets its width from Elementor's responsive controls
+ * (targeting .swiper-slide directly). Swiper requires slide-level
+ * widths when running in slidesPerView:'auto' mode. */
+.hk-lc .swiper-slide {
+	width: 320px;
+	height: auto;
+	flex-shrink: 0;
+}
+
+/* Media wrap — positioning context for the on-card CTA, sized to
+ * the card. This is the element that lifts (so the CTA, being a
+ * child, lifts with it automatically). */
+.hk-lc__media-wrap {
+	position: relative;
+	display: block;
+	transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform;
+}
+
+/* The card fills the wrap. Height is set via Elementor selector
+ * targeting .hk-lc__card directly. */
+.hk-lc__card {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 420px;
+	border: 0;
+	padding: 0;
+	margin: 0;
+	cursor: pointer;
+	background: #f4f4f4;
+	border-radius: 20px;
+	overflow: hidden;
+	will-change: transform;
+}
+.hk-lc__card:focus-visible {
+	outline: 2px solid var(--hk-lc-arrow-fg);
+	outline-offset: 4px;
+}
+.hk-lc__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+/* Active slide — the media wrap (card + on-card CTA) lifts up as a
+ * unit. The .swiper-slide-active class is applied to the centered
+ * slide by Swiper. */
+.hk-lc .swiper-slide-active .hk-lc__media-wrap {
+	transform: translateY(calc(var(--hk-lc-lift) * -1));
+}
+
+/* ==================================================================
+ * DETAILS (content under the card)
+ *
+ * Hidden by default — only the active slide's details show. We use
+ * opacity + visibility + a small translateY so non-active slides
+ * occupy no visible space below the cards.
+ * ================================================================== */
+.hk-lc__details {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: center;
+	text-align: center;
+	opacity: 0;
+	transform: translateY(8px);
+	/* Fade-OUT delayed by 250ms to swallow Swiper's loop-fix class
+	 * flicker (see the on-card CTA note for the full explanation). */
+	transition: opacity 0.4s ease 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+	pointer-events: none;
+}
+.hk-lc--align-left  .hk-lc__details { text-align: left;   }
+.hk-lc--align-right .hk-lc__details { text-align: right;  }
+.hk-lc .swiper-slide-active .hk-lc__details {
+	opacity: 1;
+	transform: translateY(0);
+	pointer-events: auto;
+	/* Fade in promptly. */
+	transition: opacity 0.4s ease 0.05s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+}
+
+.hk-lc__title {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #111;
+}
+.hk-lc__desc {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.5;
+	color: #555;
+}
+
+/* CTA button */
+.hk-lc__cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #111;
+	color: #fff;
+	text-decoration: none;
+	padding: 12px 22px;
+	border-radius: 999px;
+	font-size: 14px;
+	font-weight: 500;
+	margin-top: 6px;
+	transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.hk-lc__cta:hover {
+	transform: translateY(-1px);
+	opacity: 0.92;
+}
+.hk-lc__cta:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* ==================================================================
+ * ON-CARD CTA (overlay-card or arrow-on-card mode)
+ *
+ * Rendered as a SIBLING of .hk-lc__card inside .hk-lc__media-wrap
+ * (so we don't nest <a> inside <button>). The wrap is the
+ * positioning context AND lifts as a unit on the active slide, so
+ * the CTA tracks the lift automatically. Visible only on the active
+ * slide.
+ * ================================================================== */
+.hk-lc__cta-card {
+	position: absolute;
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+	background: #fff;
+	color: #111;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+	/* Hidden by default — shown only on active slide.
+	 *
+	 * The opacity fade-OUT carries a 250ms delay. This is deliberate:
+	 * when Swiper runs its loop-fix (instantly jumping to a cloned
+	 * slide to keep the infinite loop seamless), the
+	 * `.swiper-slide-active` class briefly leaves this slide and lands
+	 * on the clone for ~1 frame. Without the delay the CTA would blink
+	 * out and back in. With a 250ms out-delay, the class returns long
+	 * before the fade-out would start, so the flicker is never seen.
+	 * The active rule below overrides with a fast, no-delay fade-in. */
+	opacity: 0;
+	pointer-events: none;
+	transition: transform 0.15s ease, opacity 0.2s ease 0.25s;
+}
+.hk-lc .swiper-slide-active .hk-lc__cta-card {
+	opacity: 1;
+	pointer-events: auto;
+	/* Fade in promptly, no delay. */
+	transition: transform 0.15s ease, opacity 0.25s ease 0s;
+}
+.hk-lc__cta-card:hover {
+	transform: translateY(-1px);
+}
+.hk-lc__cta-card:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+/* Pill variant — text label */
+.hk-lc__cta-card--pill {
+	padding: 10px 18px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 500;
+}
+/* Arrow variant — small circular icon button */
+.hk-lc__cta-card--arrow {
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	padding: 0;
+}
+
+/* Corner positions — anchored to the media wrap (= card box). */
+.hk-lc__cta-card--tl { top: 16px;    left: 16px;   }
+.hk-lc__cta-card--tr { top: 16px;    right: 16px;  }
+.hk-lc__cta-card--bl { bottom: 16px; left: 16px;   }
+.hk-lc__cta-card--br { bottom: 16px; right: 16px;  }
+
+/* ==================================================================
+ * TAGS
+ *
+ * Two layouts: above the title (default) or pinned to a corner of
+ * the card. On-card tags get a small background pill so they read
+ * over the image.
+ * ================================================================== */
+.hk-lc__tag {
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #555;
+}
+.hk-lc__tag--above {
+	margin-bottom: 2px;
+}
+.hk-lc__tag--on-card {
+	position: absolute;
+	background: rgba(255, 255, 255, 0.92);
+	color: #1a1a1a;
+	padding: 6px 12px;
+	border-radius: 999px;
+	z-index: 2;
+}
+.hk-lc__tag--tl { top: 12px; left: 12px; }
+.hk-lc__tag--tr { top: 12px; right: 12px; }
+.hk-lc__tag--bl { bottom: 12px; left: 12px; }
+.hk-lc__tag--br { bottom: 12px; right: 12px; }
+
+/* ==================================================================
+ * ARROWS
+ *
+ * Edge-anchored, vertically centered on the card row (not the whole
+ * widget, since the details below would shift the center). We
+ * approximate by anchoring to the top half of the widget.
+ * ================================================================== */
+.hk-lc__arrow {
+	position: absolute;
+	top: calc(var(--hk-lc-lift) + 16px + 50%);
+	transform: translateY(-50%);
+	z-index: 5;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--hk-lc-arrow-bg);
+	color: var(--hk-lc-arrow-fg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+	transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.hk-lc__arrow:hover {
+	transform: translateY(-50%) scale(1.05);
+}
+.hk-lc__arrow:focus-visible {
+	outline: 2px solid var(--hk-lc-arrow-fg);
+	outline-offset: 2px;
+}
+.hk-lc__arrow.swiper-button-disabled {
+	opacity: 0.4;
+	pointer-events: none;
+}
+.hk-lc__arrow--prev { left: 8px; }
+.hk-lc__arrow--next { right: 8px; }
+
+/* Mobile-only arrows: hide on tablet & desktop. Swiper's default
+ * breakpoint approach uses min-width, so we hide above 768px. */
+.hk-lc--arrows-mobile .hk-lc__arrow {
+	display: none;
+}
+@media (max-width: 767px) {
+	.hk-lc--arrows-mobile .hk-lc__arrow {
+		display: flex;
+	}
+}
+
+/* Never mode — arrows aren't rendered at all (handled in PHP). */
+
+/* ==================================================================
+ * REDUCED MOTION
+ *
+ * Disable the lift transform animation and the content fade-in
+ * timing. Active state still applies, just instantly.
+ * ================================================================== */
+@media (prefers-reduced-motion: reduce) {
+	.hk-lc__card,
+	.hk-lc__details,
+	.hk-lc__arrow {
+		transition: none;
+	}
+	.hk-lc__arrow:hover {
+		transform: translateY(-50%);
+	}
+}

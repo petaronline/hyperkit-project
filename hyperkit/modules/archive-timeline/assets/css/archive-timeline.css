@@ -1,0 +1,323 @@
+/* Archive Timeline for Elementor v1.2.0 */
+
+.archive-timeline {
+    width: 100%;
+    /* Defaults — overridden via Elementor's per-widget CSS rules. */
+    --at-line-color: rgba(226, 35, 26, 0.4);
+    --at-line-thickness: 1px;
+    --at-line-style: solid;
+    --at-marker-color: #e2231a;
+    --at-marker-color-active: #ffffff;
+    --at-marker-size: 32px;
+    --at-image-aspect: 1 / 2;
+    /* Auto-calculated line vertical position.
+       Pin SVG (1:2) circle centre = 0.44 * marker-size.
+       Square icons (1:1) override below. */
+    --at-line-top: calc(var(--at-marker-size) * 0.44);
+}
+
+.archive-timeline h2 {
+    color: #e9ebf1;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.archive-timeline .at-container {
+    width: 100%;
+    position: relative;
+}
+
+/* Override line position for square-aspect icon shapes */
+.archive-timeline .at-container[data-marker-icon="dot"],
+.archive-timeline .at-container[data-marker-icon="ring"],
+.archive-timeline .at-container[data-marker-icon="square"],
+.archive-timeline .at-container[data-marker-icon="diamond"],
+.archive-timeline .at-container[data-marker-icon="star"] {
+    --at-line-top: calc(var(--at-marker-size) / 2);
+}
+
+/* Override line position based on image aspect when image is tinted */
+.archive-timeline .at-container.at-tint-image[data-image-aspect="square"] { --at-line-top: calc(var(--at-marker-size) / 2); }
+.archive-timeline .at-container.at-tint-image[data-image-aspect="wide"]   { --at-line-top: calc(var(--at-marker-size) / 4); }
+
+/* ======================================================================
+ * LAYOUTS
+ * ====================================================================== */
+
+/* --- Static row: inline-block, centered, supports natural wrapping --- */
+.archive-timeline .at-container.at-layout-static {
+    text-align: center;
+    font-size: 0; /* kill inline-block whitespace */
+}
+
+.archive-timeline .at-container.at-layout-static .at-item {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 15px;
+    font-size: initial;
+}
+
+/* --- Slider layout (Slick) --- */
+
+/* When Slick is active, items are wrapped in slides — restore inline behaviour */
+.archive-timeline .at-container.slick-initialized .at-item {
+    display: inline-block;
+    margin: 0;
+}
+
+/* ======================================================================
+ * CONNECTING LINE (independent of layout)
+ * Solid / dashed / dotted are rendered via background-image patterns so
+ * they're actually visible at thin widths (border-style: dotted at 1px
+ * is essentially invisible). Edges fade out via mask-image so the arrows
+ * in slider mode aren't sitting on top of a hard line.
+ * ====================================================================== */
+
+/* Base: positioning, height, fade — applies to all line styles */
+.archive-timeline .at-container.at-show-line::before {
+    content: '';
+    position: absolute;
+    top: var(--at-line-top);
+    left: 0;
+    right: 0;
+    height: var(--at-line-thickness);
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    background-color: var(--at-line-color);  /* default = solid */
+}
+
+/* Dashed — rectangular dashes with gaps */
+.archive-timeline .at-container[data-line-style="dashed"].at-show-line::before {
+    background-color: transparent;
+    background-image: linear-gradient(90deg, var(--at-line-color) 60%, transparent 60%);
+    background-size: 14px 100%;
+    background-repeat: repeat-x;
+    background-position: left center;
+}
+
+/* Dotted — round, evenly-spaced dots like a real timeline */
+.archive-timeline .at-container[data-line-style="dotted"].at-show-line::before {
+    height: 5px;
+    background-color: transparent;
+    background-image: radial-gradient(circle, var(--at-line-color) 2px, transparent 2.5px);
+    background-size: 12px 5px;
+    background-repeat: repeat-x;
+    background-position: center;
+}
+
+/* In slider mode, inset the line so it doesn't sit underneath the arrows */
+.archive-timeline .at-container.slick-initialized.at-show-line::before {
+    left: 60px;
+    right: 60px;
+}
+
+.archive-timeline .at-container.at-show-line .at-item,
+.archive-timeline .at-container.at-show-line .slick-list {
+    position: relative;
+    z-index: 1;
+}
+
+/* ======================================================================
+ * ITEM
+ * ====================================================================== */
+
+.at-item {
+    text-decoration: none;
+    outline: none;
+    text-align: center;
+}
+
+.at-item .at-marker {
+    display: inline-block;
+    line-height: 0;
+    color: var(--at-marker-color);
+}
+
+.at-item:hover .at-marker,
+.at-item.at-item--active .at-marker {
+    color: var(--at-marker-color-active);
+}
+
+/* ======================================================================
+ * MARKERS — image (default behaviour, original colours preserved)
+ * ====================================================================== */
+
+.at-item .at-img {
+    display: inline-block;
+    width: var(--at-marker-size);
+    height: auto;
+    max-width: 100%;
+    vertical-align: top;
+}
+
+.at-item .at-img--hover { display: none; }
+
+.at-item:hover .at-img--default,
+.at-item.at-item--active .at-img--default { display: none; }
+
+.at-item:hover .at-img--hover,
+.at-item.at-item--active .at-img--hover { display: inline-block; }
+
+/* ======================================================================
+ * MARKERS — image (tinted: image used as mask, colour from variable)
+ * ====================================================================== */
+
+.at-item .at-img-mask {
+    display: inline-block;
+    vertical-align: top;
+    width: var(--at-marker-size);
+    aspect-ratio: var(--at-image-aspect);
+    background-color: currentColor;
+    -webkit-mask-image: var(--at-mask-img);
+            mask-image: var(--at-mask-img);
+    -webkit-mask-size: contain;
+            mask-size: contain;
+    -webkit-mask-position: center;
+            mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+}
+
+.at-item .at-img-mask.at-img--hover { display: none; }
+
+.at-item:hover .at-img-mask.at-img--default,
+.at-item.at-item--active .at-img-mask.at-img--default { display: none; }
+
+.at-item:hover .at-img-mask.at-img--hover,
+.at-item.at-item--active .at-img-mask.at-img--hover { display: inline-block; }
+
+/* ======================================================================
+ * MARKERS — built-in SVG icons
+ * ====================================================================== */
+
+.at-item .at-icon {
+    display: inline-block;
+    line-height: 0;
+    color: var(--at-marker-color);
+}
+
+.at-item .at-icon svg {
+    display: block;
+    width: var(--at-marker-size);
+    height: auto;
+}
+
+.at-item .at-icon--hover { display: none; }
+
+.at-item:hover .at-icon--default,
+.at-item.at-item--active .at-icon--default { display: none; }
+
+.at-item:hover .at-icon--hover,
+.at-item.at-item--active .at-icon--hover { display: inline-block; color: var(--at-marker-color-active); }
+
+/* ======================================================================
+ * YEAR + COUNT
+ * ====================================================================== */
+
+.at-item .at-year {
+    color: #e9ebf1;
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 16px;
+    line-height: 1.2;
+}
+
+.at-item .at-count {
+    display: block;
+    color: #9a9a9a;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 4px;
+}
+
+/* ======================================================================
+ * SLICK HOUSEKEEPING
+ * ====================================================================== */
+
+.archive-timeline .slick-slide {
+    outline: none;
+    text-align: center;
+}
+
+/* Reserve space at the sides for arrows when slider is active */
+.archive-timeline .at-container.slick-initialized {
+    padding-left: 32px;
+    padding-right: 32px;
+}
+
+/* CSS-only arrows — do NOT depend on Slick's icon font (which often fails
+   to load or gets blocked by privacy plugins). */
+.archive-timeline .slick-prev,
+.archive-timeline .slick-next {
+    position: absolute;
+    top: var(--at-line-top, 50%);
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    transform: translateY(-50%);
+}
+
+.archive-timeline .slick-prev { left: 0; }
+.archive-timeline .slick-next { right: 0; }
+
+.archive-timeline .slick-prev::before,
+.archive-timeline .slick-next::before {
+    content: '' !important;       /* override slick-theme's font glyph */
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: 8px auto;
+    border: solid var(--at-marker-color);
+    border-width: 0 2px 2px 0;
+    opacity: 0.85;
+    font-family: inherit !important;
+    font-size: 0 !important;
+    color: transparent !important;
+}
+
+.archive-timeline .slick-prev::before { transform: rotate(135deg); margin-right: 12px; }
+.archive-timeline .slick-next::before { transform: rotate(-45deg);  margin-left:  12px; }
+
+.archive-timeline .slick-prev:hover::before,
+.archive-timeline .slick-next:hover::before {
+    opacity: 1;
+}
+
+.archive-timeline .slick-disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* ======================================================================
+ * VISUAL DIRECTION (independent of sort order)
+ *
+ * `at-dir-rtl` flips the visual flow of items without changing the
+ * underlying DOM/sort order. The container gets `direction: rtl` and
+ * we explicitly reset its children to `direction: ltr` so text inside
+ * each item — year labels, counts — still reads left-to-right.
+ *
+ * This works for both layout modes:
+ *   - Static (inline-block items): the inline-block lineup flows from
+ *     right to left.
+ *   - Slider (Slick): Slick natively respects direction:rtl on its
+ *     container and lays slides accordingly.
+ * ====================================================================== */
+.archive-timeline .at-container.at-dir-rtl {
+    direction: rtl;
+}
+.archive-timeline .at-container.at-dir-rtl .at-item,
+.archive-timeline .at-container.at-dir-rtl .at-item * {
+    direction: ltr;
+}

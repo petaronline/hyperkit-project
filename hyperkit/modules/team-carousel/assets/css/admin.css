@@ -1,0 +1,20 @@
+/* HyperStudio Team Carousel — admin styling */
+
+.hstc-form-table th { width: 220px; }
+.hstc-form-table input[type="text"],
+.hstc-form-table input[type="email"],
+.hstc-form-table input[type="url"],
+.hstc-form-table textarea {
+	width: 100%;
+	max-width: 540px;
+}
+
+#hstc_details .inside,
+#hstc_social .inside {
+	padding: 0 12px 12px;
+}
+
+.hstc-form-table .description {
+	color: #6c7790;
+	font-style: italic;
+}

@@ -1,0 +1,235 @@
+/* ==========================================================================
+   HyperStudio Team Carousel — frontend styles
+   ========================================================================== */
+
+.hstc-team-carousel {
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.hstc-team-carousel * { box-sizing: border-box; }
+
+.hstc-swiper {
+	width: 100%;
+	overflow: hidden;
+	padding: 10px 4px 40px; /* room for shadow + dots */
+}
+
+/* Equal-height slides: stretch every flex item to the tallest one,
+   so cards line up regardless of bio length. */
+.hstc-team-carousel .swiper-wrapper {
+	align-items: stretch;
+}
+
+.hstc-team-carousel .swiper-slide {
+	height: auto;
+	display: flex;
+}
+
+/* When the slides don't fill the row (e.g. 3 items in a 5-up layout),
+   Swiper's `centerInsufficientSlides` option centers the track for us.
+   This keeps a nice visual anchor regardless of count. */
+
+/* ---------- Card ---------- */
+.hstc-card {
+	background: #ffffff;
+	border: 1px solid #eef0f6;
+	border-radius: 12px;
+	padding: 30px 20px;
+	width: 100%;          /* fill the slide */
+	height: auto;
+	min-height: 100%;     /* match the tallest slide */
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.hstc-card:hover {
+	box-shadow: 0 12px 30px rgba(15, 31, 74, .08);
+}
+
+/* ---------- Image ----------
+   Default size kicks in only when the user hasn't overridden via the
+   Style → Image controls. Width and height are independent so portrait
+   shapes (like the reference screenshot) work as well as circles. */
+.hstc-image {
+	width: 160px;
+	height: 160px;
+	margin: 0 auto 20px;
+	overflow: hidden;
+	flex-shrink: 0;
+	background: #d6dceb;
+}
+
+.hstc-shape-circle  .hstc-image { border-radius: 50%; }
+.hstc-shape-rounded .hstc-image { border-radius: 16px; }
+.hstc-shape-square  .hstc-image { border-radius: 0; }
+
+.hstc-image img,
+.hstc-image .hstc-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center center;
+	display: block;
+}
+
+.hstc-img-placeholder {
+	background:
+		radial-gradient(circle at 50% 38%, #b0bbd6 0 22%, transparent 22%),
+		radial-gradient(ellipse at 50% 95%, #b0bbd6 0 38%, transparent 38%),
+		#d6dceb;
+}
+
+/* ---------- Text blocks ---------- */
+.hstc-title {
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: #0f1f4a;
+	margin: 0 0 8px;
+	line-height: 1.25;
+}
+
+.hstc-subtitle {
+	font-size: .9rem;
+	font-weight: 600;
+	color: #5a6cb0;
+	margin: 0 0 16px;
+	letter-spacing: .02em;
+}
+
+.hstc-role {
+	font-size: .9rem;
+	color: #5a6786;
+	margin: 0 0 10px;
+	font-weight: 500;
+}
+
+.hstc-text {
+	font-size: .92rem;
+	color: #5a6786;
+	line-height: 1.55;
+	margin: 0 0 14px;
+}
+
+.hstc-text p:last-child { margin-bottom: 0; }
+
+/* ---------- Button ---------- */
+.hstc-button {
+	display: inline-block;
+	margin-top: auto;
+	padding: 12px 24px;
+	background: #0f1f4a;
+	color: #ffffff;
+	text-decoration: none;
+	border-radius: 6px;
+	font-weight: 600;
+	font-size: .9rem;
+	transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+
+.hstc-button:hover { transform: translateY(-1px); }
+
+/* ---------- Social icons ---------- */
+.hstc-social {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	margin: 4px 0 14px;
+	flex-wrap: wrap;
+}
+.hstc-social a {
+	color: #0f1f4a;
+	font-size: 18px;
+	transition: color .2s ease, transform .15s ease;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.hstc-social a:hover { transform: translateY(-2px); }
+
+/* ---------- Arrows ---------- */
+.hstc-arrow {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 5;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: #0f1f4a;
+	color: #ffffff;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px;
+	line-height: 1;
+	padding: 0;
+	transition: background-color .2s ease, color .2s ease, opacity .2s ease, transform .15s ease;
+	box-shadow: 0 4px 14px rgba(15, 31, 74, .18);
+}
+
+.hstc-arrow:hover { transform: translateY(-50%) scale(1.05); }
+.hstc-arrow:focus-visible { outline: 2px solid #5a6cb0; outline-offset: 3px; }
+
+.hstc-arrow.swiper-button-disabled {
+	opacity: .35;
+	cursor: default;
+	pointer-events: none;
+}
+
+.hstc-arrow svg,
+.hstc-arrow i {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+}
+
+.hstc-arrows-outside .hstc-arrow-prev { left: -22px; }
+.hstc-arrows-outside .hstc-arrow-next { right: -22px; }
+.hstc-arrows-inside  .hstc-arrow-prev { left: 12px; }
+.hstc-arrows-inside  .hstc-arrow-next { right: 12px; }
+
+/* ---------- Dots ---------- */
+.hstc-team-carousel .swiper-pagination {
+	position: relative;
+	bottom: auto;
+	margin-top: 16px;
+	text-align: center;
+}
+
+.hstc-team-carousel .swiper-pagination-bullet {
+	width: 10px;
+	height: 10px;
+	background: #cdd3e3;
+	opacity: 1;
+	margin: 0 5px;
+	transition: background-color .2s ease, transform .15s ease;
+}
+.hstc-team-carousel .swiper-pagination-bullet-active {
+	background: #0f1f4a;
+	transform: scale(1.15);
+}
+
+/* ---------- Editor empty state ---------- */
+.hstc-empty {
+	padding: 40px;
+	text-align: center;
+	border: 2px dashed #cdd3e3;
+	color: #5a6786;
+	border-radius: 12px;
+	background: #f6f8fc;
+	font-size: .95rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+	.hstc-arrows-outside .hstc-arrow-prev { left: 4px; }
+	.hstc-arrows-outside .hstc-arrow-next { right: 4px; }
+}

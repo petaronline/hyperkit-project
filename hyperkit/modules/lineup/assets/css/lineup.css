@@ -1,0 +1,365 @@
+/* ------------------------------------------------------------------
+ * HyperKit — Lineup
+ *
+ * Two layouts share one widget. Layout-specific defaults are scoped
+ * via .hk-lineup--list and .hk-lineup--boxes modifier classes — that
+ * way the SAME Elementor typography/spacing controls can have
+ * different baseline values per layout. When the user explicitly sets
+ * a value in Elementor, it always wins via specificity from inline
+ * styles or selectors targeting more specific elements.
+ *
+ * Defaults
+ * --------
+ * LIST:
+ *   - 12px text for category, date, title
+ *   - 0px gap between rows
+ *
+ * BOXES:
+ *   - Category:  Manrope 700, 20px
+ *   - Date/time: Space Grotesk 400, 15px
+ *   - 15px gap between cards
+ *
+ * Liquid Glass (Boxes only)
+ * -------------------------
+ * Mirrors the icon-box implementation: a frosted translucent card
+ * with backdrop blur, a glossy specular sheen across the top, and an
+ * inset edge ring. Tint (light / dark / auto) and frost strength
+ * (subtle / medium / heavy) are independent options. Lift on hover
+ * is opt-out.
+ * ------------------------------------------------------------------ */
+
+.hk-lineup {
+	--hk-lineup-cols: 5;
+
+	/* List default; Boxes overrides below. */
+	--hk-lineup-gap: 0px;
+
+	position: relative;
+	box-sizing: border-box;
+}
+.hk-lineup *,
+.hk-lineup *::before,
+.hk-lineup *::after {
+	box-sizing: border-box;
+}
+
+.hk-lineup ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.hk-lineup .hk-lineup-item {
+	list-style: none;
+}
+
+.hk-lineup a {
+	text-decoration: none;
+	color: inherit;
+}
+
+/* ==================================================================
+ * LIST LAYOUT
+ * ================================================================== */
+.hk-lineup--list .hk-lineup-header {
+	display: block;
+	margin: 0;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.hk-lineup--list .hk-lineup-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hk-lineup-gap);
+}
+
+.hk-lineup--list .hk-lineup-row {
+	display: block;
+	line-height: 1.4;
+	font-size: 12px;
+}
+
+.hk-lineup--list .hk-lineup-cat {
+	display: inline;
+	margin: 0;
+	font-weight: 700;
+	font-size: 12px;
+}
+
+.hk-lineup--list .hk-lineup-date {
+	display: inline;
+	font-weight: 400;
+	font-size: 12px;
+}
+
+.hk-lineup--list .hk-lineup-title {
+	display: block;
+	font-weight: 400;
+	font-size: 12px;
+	opacity: 0.85;
+}
+
+.hk-lineup--list .hk-lineup-footer {
+	display: inline-block;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	transition: color 0.2s ease;
+}
+
+/* ==================================================================
+ * BOXES LAYOUT
+ * ================================================================== */
+
+/* Boxes default gap — overrides the list's 0. */
+.hk-lineup--boxes {
+	--hk-lineup-gap: 15px;
+}
+
+.hk-lineup--boxes .hk-lineup-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--hk-lineup-cols, 5), minmax(0, 1fr));
+	gap: var(--hk-lineup-gap);
+}
+
+/* Default item visual: white-70% bg + 1px #764BBF border + 16px radius.
+ * Elementor's Item style controls (Background, Border, Border Radius)
+ * will override these when the user sets them — their generated CSS
+ * has the same selector but loads after this stylesheet.
+ * Suppressed when glass mode is on; the glass preset takes over the
+ * background/border completely. */
+.hk-lineup--boxes:not(.hk-lineup--glass) .hk-lineup-item {
+	background-color: rgba(255, 255, 255, 0.7);
+	border: 1px solid #764BBF;
+	border-radius: 16px;
+}
+
+.hk-lineup--boxes .hk-lineup-item {
+	display: flex;
+	min-width: 0;
+	position: relative;       /* anchor for glass layers */
+	overflow: hidden;         /* clip the glass sheen to rounded corners */
+}
+
+.hk-lineup--boxes .hk-lineup-card {
+	display: block;
+	width: 100%;
+	transition: transform 0.25s ease;
+}
+.hk-lineup--boxes a.hk-lineup-card:hover {
+	transform: translateY(-2px);
+}
+
+.hk-lineup--boxes .hk-lineup-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+.hk-lineup--boxes .hk-lineup-icon svg {
+	display: block;
+}
+.hk-lineup--boxes .hk-lineup-icon i,
+.hk-lineup--boxes .hk-lineup-icon svg {
+	width: 1em;
+	height: 1em;
+}
+
+/* Manrope 700 20px default for category — user can override via
+ * Elementor's Typography group control. */
+.hk-lineup--boxes .hk-lineup-cat {
+	display: block;
+	margin: 0;
+	font-family: "Manrope", system-ui, -apple-system, sans-serif;
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1.2;
+}
+
+/* Space Grotesk 400 15px default for date. */
+.hk-lineup--boxes .hk-lineup-date {
+	display: block;
+	font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+	font-weight: 400;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.hk-lineup--boxes .hk-lineup-title {
+	display: block;
+	line-height: 1.4;
+	opacity: 0.85;
+}
+
+/* ==================================================================
+ * LIQUID GLASS PRESET (Boxes only)
+ *
+ * Applied via .hk-lineup--glass on the wrapper, plus tint/strength
+ * modifier classes. Each card gets the frosted look; the glass
+ * layers (ring + shine) are rendered as ::before / ::after on the
+ * .hk-lineup-item to keep markup clean.
+ * ================================================================== */
+.hk-lineup--glass.hk-lineup--boxes .hk-lineup-item {
+	/* Defaults — overridden by tint and strength modifiers below. */
+	--hk-l-glass-tint: rgba(255, 255, 255, 0.18);
+	--hk-l-glass-tint-hover: rgba(255, 255, 255, 0.26);
+	--hk-l-glass-blur: 18px;
+	--hk-l-glass-saturate: 180%;
+	--hk-l-glass-ring: rgba(255, 255, 255, 0.35);
+	--hk-l-glass-ring-inner: rgba(255, 255, 255, 0.08);
+	--hk-l-glass-shine: rgba(255, 255, 255, 0.25);
+	--hk-l-glass-shadow:
+		0 1px 1px rgba(255, 255, 255, 0.18) inset,
+		0 12px 32px rgba(0, 0, 0, 0.12);
+
+	background-color: var(--hk-l-glass-tint);
+	-webkit-backdrop-filter: blur(var(--hk-l-glass-blur)) saturate(var(--hk-l-glass-saturate));
+	        backdrop-filter: blur(var(--hk-l-glass-blur)) saturate(var(--hk-l-glass-saturate));
+	border: 0;
+	box-shadow: var(--hk-l-glass-shadow);
+}
+
+/* Edge ring — inset shadows traced around the border. */
+.hk-lineup--glass.hk-lineup--boxes .hk-lineup-item::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	pointer-events: none;
+	box-shadow:
+		inset 0 1px 0 var(--hk-l-glass-ring),
+		inset 0 -1px 0 var(--hk-l-glass-ring-inner),
+		inset 1px 0 0 var(--hk-l-glass-ring-inner),
+		inset -1px 0 0 var(--hk-l-glass-ring-inner);
+}
+
+/* Specular sheen across the top. */
+.hk-lineup--glass.hk-lineup--boxes .hk-lineup-item::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		var(--hk-l-glass-shine) 0%,
+		transparent 35%,
+		transparent 100%
+	);
+	opacity: 0.55;
+	mix-blend-mode: screen;
+}
+
+/* The card sits above the glass layers so its content stays interactive. */
+.hk-lineup--glass.hk-lineup--boxes .hk-lineup-card {
+	position: relative;
+	z-index: 2;
+}
+
+/* Hover lift — opt-out via lift modifier toggle. */
+.hk-lineup--glass-lift.hk-lineup--boxes .hk-lineup-item {
+	transition:
+		background-color 350ms cubic-bezier(0.16, 1, 0.3, 1),
+		transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+		box-shadow 350ms ease;
+}
+.hk-lineup--glass-lift.hk-lineup--boxes .hk-lineup-item:hover {
+	background-color: var(--hk-l-glass-tint-hover);
+	transform: translateY(-3px);
+	box-shadow:
+		0 1px 1px rgba(255, 255, 255, 0.22) inset,
+		0 18px 40px rgba(0, 0, 0, 0.18);
+}
+/* Suppress the card's own translateY when the wrapper handles lift. */
+.hk-lineup--glass-lift.hk-lineup--boxes a.hk-lineup-card:hover {
+	transform: none;
+}
+
+/* TINT VARIANTS */
+.hk-lineup--glass-light .hk-lineup-item {
+	--hk-l-glass-tint: rgba(255, 255, 255, 0.18);
+	--hk-l-glass-tint-hover: rgba(255, 255, 255, 0.26);
+	--hk-l-glass-ring: rgba(255, 255, 255, 0.4);
+	--hk-l-glass-ring-inner: rgba(255, 255, 255, 0.08);
+	--hk-l-glass-shine: rgba(255, 255, 255, 0.3);
+}
+.hk-lineup--glass-dark .hk-lineup-item {
+	--hk-l-glass-tint: rgba(15, 23, 42, 0.32);
+	--hk-l-glass-tint-hover: rgba(15, 23, 42, 0.42);
+	--hk-l-glass-ring: rgba(255, 255, 255, 0.18);
+	--hk-l-glass-ring-inner: rgba(0, 0, 0, 0.18);
+	--hk-l-glass-shine: rgba(255, 255, 255, 0.12);
+	color: #fff;
+}
+.hk-lineup--glass-dark .hk-lineup-cat,
+.hk-lineup--glass-dark .hk-lineup-date,
+.hk-lineup--glass-dark .hk-lineup-title,
+.hk-lineup--glass-dark .hk-lineup-icon { color: #fff; }
+
+.hk-lineup--glass-auto .hk-lineup-item {
+	--hk-l-glass-tint: color-mix(in srgb, currentColor 14%, transparent);
+	--hk-l-glass-tint-hover: color-mix(in srgb, currentColor 22%, transparent);
+	--hk-l-glass-ring: color-mix(in srgb, currentColor 35%, transparent);
+	--hk-l-glass-ring-inner: color-mix(in srgb, currentColor 8%, transparent);
+	--hk-l-glass-shine: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* STRENGTH VARIANTS — blur + tint opacity together. Subtle is the
+ * lightest, most see-through option; heavy is opaque-feeling frost. */
+.hk-lineup--glass-strength-subtle .hk-lineup-item {
+	--hk-l-glass-blur: 6px;
+	--hk-l-glass-saturate: 130%;
+}
+.hk-lineup--glass-strength-medium .hk-lineup-item {
+	--hk-l-glass-blur: 18px;
+	--hk-l-glass-saturate: 180%;
+}
+.hk-lineup--glass-strength-heavy .hk-lineup-item {
+	--hk-l-glass-blur: 32px;
+	--hk-l-glass-saturate: 200%;
+}
+
+/* Lower tint opacity specifically for subtle so it feels lighter on
+ * the eye — works across all three tint families. */
+.hk-lineup--glass-light.hk-lineup--glass-strength-subtle .hk-lineup-item {
+	--hk-l-glass-tint: rgba(255, 255, 255, 0.08);
+	--hk-l-glass-tint-hover: rgba(255, 255, 255, 0.14);
+}
+.hk-lineup--glass-dark.hk-lineup--glass-strength-subtle .hk-lineup-item {
+	--hk-l-glass-tint: rgba(15, 23, 42, 0.16);
+	--hk-l-glass-tint-hover: rgba(15, 23, 42, 0.22);
+}
+.hk-lineup--glass-auto.hk-lineup--glass-strength-subtle .hk-lineup-item {
+	--hk-l-glass-tint: color-mix(in srgb, currentColor 7%, transparent);
+	--hk-l-glass-tint-hover: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* Fallback for browsers without backdrop-filter. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.hk-lineup--glass .hk-lineup-item { background-color: rgba(255, 255, 255, 0.85); }
+	.hk-lineup--glass-dark .hk-lineup-item { background-color: rgba(15, 23, 42, 0.85); }
+}
+
+/* Respect reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+	.hk-lineup--glass-lift.hk-lineup--boxes .hk-lineup-item,
+	.hk-lineup--boxes .hk-lineup-card {
+		transition: none !important;
+	}
+	.hk-lineup--glass-lift.hk-lineup--boxes .hk-lineup-item:hover,
+	.hk-lineup--boxes a.hk-lineup-card:hover {
+		transform: none !important;
+	}
+}
+
+/* ==================================================================
+ * RESPONSIVE
+ * ================================================================== */
+@media (max-width: 480px) {
+	.hk-lineup--boxes .hk-lineup-grid {
+		grid-template-columns: 1fr;
+	}
+}
